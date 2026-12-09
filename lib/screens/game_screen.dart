@@ -54,6 +54,10 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
     _curtain = AnimationController(vsync: this, lowerBound: -1, upperBound: 2, value: revealed ? 1 : 0);
     _needle = app.game!.round.needle ?? 90;
     _showPoints = revealed;
+    if (app.phase == Phase.handoff) {
+      Fx.playAfter(Sfx.turn, const Duration(milliseconds: 150));
+      if (app.game!.round.isBonus) Fx.playAfter(Sfx.bonus, const Duration(milliseconds: 450));
+    }
   }
 
   @override
@@ -67,6 +71,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
   // --- Gizli hedefe bakma (yalnızca İpucu Veren) ---
   void _openCurtain() {
     _closeTimer?.cancel();
+    if (!_peeking) Fx.play(Sfx.fanOpen);
     _curtain.animateTo(1, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
     setState(() {
       _peeking = true;
@@ -78,6 +83,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
   void _closeCurtain() {
     _closeTimer?.cancel();
     _closeTimer = null;
+    if (_peeking) Fx.play(Sfx.fanClose);
     _curtain.animateTo(0, duration: const Duration(milliseconds: 380), curve: Curves.easeInCubic);
     if (mounted) setState(() => _peeking = false);
   }
@@ -103,12 +109,17 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
     _revealTimer = Timer(const Duration(milliseconds: 1350), () {
       if (!mounted) return;
       setState(() => _showPoints = true);
-      final pts = context.appRead.game?.round.result?.points ?? 0;
+      final result = context.appRead.game?.round.result;
+      final pts = result?.points ?? 0;
+      Fx.play(Sfx.forPoints(pts));
       if (pts > 0) {
-        Fx.play(Sfx.score);
         Fx.success();
       } else {
         Fx.warning();
+      }
+      // Rakip sol/sağı bildiyse kendi puan sesinden sonra kısa "ding".
+      if ((result?.opponentPoints ?? 0) > 0) {
+        Fx.playAfter(Sfx.coin, Duration(milliseconds: pts >= 3 ? 750 : 550));
       }
     });
     await _curtain.animateTo(-0.04, duration: const Duration(milliseconds: 220), curve: Curves.easeOutQuad);
@@ -321,8 +332,10 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
         return [
           PopButton(
             label: '🔒 ${context.t('game.lock')}',
+            sound: null,
             onPressed: () {
               Fx.heavy();
+              Fx.play(Sfx.lock);
               app.lock(_needle);
             },
           ),
@@ -335,6 +348,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
               child: PopButton(
                 label: context.t('game.left'),
                 variant: v,
+                sound: null,
                 onPressed: () {
                   app.guessSide(Direction.left);
                   _reveal();
@@ -346,6 +360,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
               child: PopButton(
                 label: context.t('game.right'),
                 variant: v,
+                sound: null,
                 onPressed: () {
                   app.guessSide(Direction.right);
                   _reveal();

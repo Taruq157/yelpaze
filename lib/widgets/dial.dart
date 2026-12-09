@@ -57,6 +57,7 @@ class _DialState extends State<Dial> {
     if (_lastBucket != bucket) {
       _lastBucket = bucket;
       Fx.tick();
+      Fx.play(Sfx.dial);
     }
     widget.onNeedleChange?.call(angle);
   }

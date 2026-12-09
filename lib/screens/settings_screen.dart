@@ -24,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
               value: s.sound,
               onChanged: (v) {
                 app.updateSettings((s) => s.sound = v);
-                if (v) Fx.play(Sfx.tap);
+                if (v) Fx.play(Sfx.toggleOn);
               },
             ),
             ToggleRow(

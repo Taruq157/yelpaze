@@ -2,6 +2,11 @@
 
 Kullanım:  python tool/make_sounds.py <çıktı_klasörü>
 Her ses 44.1 kHz, mono, 16-bit WAV olarak yazılır.
+
+Oyuna giren adaylar (çıktı adı -> assets/sounds adı):
+  turn_swipe -> turn.wav, win_fanfare -> win.wav; diğerleri aynı adla.
+  tap.wav bu script'ten değil: eSports Arena Tycoon'un ses/tik.wav dosyası.
+Çıktı doğrudan assets/sounds'a yazılmaz; seçilenler elle kopyalanır.
 """
 import os
 import sys
@@ -326,6 +331,198 @@ def s_whoosh():
     return finish(w, 0.45)
 
 
+# ---------- 2. tur: tap / turn / win alternatifleri ----------
+def s_tap_bubble():
+    d = 0.08
+    s = osc(420, d, "sine", glide_to=980, glide_time=0.045) * env(d, 0.002, 0.022)
+    return finish(s, 0.6)
+
+
+def s_tap_wood():
+    d = 0.12
+    knock = bell(1050, d, 0.025, 1.0)
+    body = osc(260, d, "sine") * env(d, 0.001, 0.03) * 0.6
+    return finish(knock + body, 0.65)
+
+
+def s_tap_glass():
+    d = 0.08
+    s = bell(2200, d, 0.02) + 0.25 * svf_bandpass(noise(d), 6000, 6000, 2) * env(d, 0.0005, 0.003)
+    return finish(s, 0.5)
+
+
+def s_turn_swipe():
+    out = canvas(0.9)
+    w = svf_bandpass(noise(0.3), 500, 2600, 1.5) * np.sin(np.pi * t_axis(0.3) / 0.3) ** 2
+    place(out, 0.45 * w, 0)
+    place(out, bell(note("E6"), 0.6, 0.3, 0.8), 0.2)
+    return finish(reverb(out, 0.6, 0.25), 0.6)
+
+
+def s_turn_marimba():
+    out = canvas(0.7)
+    for at, n in [(0, "G5"), (0.13, "C5")]:
+        knock = bell(note(n), 0.5, 0.18)
+        body = osc(note(n) / 2, 0.3) * env(0.3, 0.002, 0.08) * 0.4
+        place(out, knock, at)
+        place(out, body, at)
+    return finish(reverb(out, 0.5, 0.18), 0.65)
+
+
+def s_turn_rise():
+    out = canvas(0.8)
+    for i, n in enumerate(["C5", "E5", "G5"]):
+        place(out, bell(note(n), 0.45, 0.2, 0.8), i * 0.07)
+    return finish(reverb(out, 0.5, 0.2), 0.6)
+
+
+def brass(freq, dur, amp=1.0):
+    t = t_axis(dur)
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.2, 0, 1)
+    ph = 2 * np.pi * np.cumsum(freq * vib) / SR
+    bright = np.clip(t / 0.05, 0, 1)  # açılan tını
+    s = sum((1 / k) * (bright ** (k / 3)) * np.sin(k * ph) for k in range(1, 9))
+    return amp * s * env(dur, 0.025, dur * 0.8, hold=dur * 0.3)
+
+
+def s_win_fanfare():
+    out = canvas(2.8)
+    for at, n, d in [(0, "G4", 0.14), (0.16, "G4", 0.14), (0.32, "G4", 0.14), (0.48, "C5", 1.6)]:
+        place(out, brass(note(n), d), at)
+    for n in ["E4", "G4", "C5", "E5"]:
+        place(out, brass(note(n), 1.6, 0.45), 0.48)
+    place(out, osc(note("C3"), 1.6, "soft") * env(1.6, 0.02, 0.7) * 0.5, 0.48)
+    out += sparkle(2.8, 20, 3000, 7500, 0.08)
+    return finish(reverb(lowpass(out, 7000), 1.0, 0.28), 0.88)
+
+
+def confetti(dur, count=60):
+    out = canvas(dur)
+    pop = svf_bandpass(noise(0.06), 1500, 900, 1.2) * env(0.06, 0.001, 0.02)
+    place(out, pop, 0)
+    for _ in range(count):
+        at = rng.uniform(0.03, dur - 0.02) ** 1.3
+        c = svf_bandpass(noise(0.012), rng.uniform(3000, 8000), 5000, 3) * env(0.012, 0.0005, 0.002)
+        place(out, c * rng.uniform(0.1, 0.35), at)
+    return out
+
+
+def s_win_party():
+    out = canvas(2.8)
+    place(out, 0.9 * confetti(0.9), 0)
+    notes = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6", "C7"]
+    for i, n in enumerate(notes):
+        place(out, bell(note(n), 0.4, 0.15, 0.5), 0.06 + i * 0.035)
+    for n in ["C5", "E5", "G5", "C6", "E6", "G6"]:
+        place(out, bell(note(n), 2.0, 0.8, 0.5), 0.45)
+        place(out, osc(note(n) / 2, 2.0, "soft") * env(2.0, 0.05, 0.8) * 0.1, 0.45)
+    out += sparkle(2.8, 35, 3000, 8000, 0.08)
+    return finish(reverb(out, 1.2, 0.3), 0.88)
+
+
+def s_win_retro():
+    out = canvas(2.4)
+    seq = ["C5", "E5", "G5", "C6", "E6", "G6"]
+    for i, n in enumerate(seq):
+        d = 0.09
+        sq = np.tanh(3 * osc(note(n), d)) * env(d, 0.002, 0.06)
+        place(out, 0.5 * sq, i * 0.08)
+    for n in ["C6", "E6", "G6"]:
+        sq = np.tanh(2.5 * osc(note(n), 1.4)) * env(1.4, 0.005, 0.5)
+        place(out, 0.3 * sq, 0.5)
+    bass = np.tanh(2 * osc(note("C3"), 1.4, "tri")) * env(1.4, 0.005, 0.5)
+    place(out, 0.5 * bass, 0.5)
+    out += sparkle(2.4, 15, 3000, 7000, 0.07)
+    return finish(reverb(lowpass(out, 6000), 0.8, 0.22), 0.8)
+
+
+
+# ---------- 3. tur: "click" hissiyatlı tap alternatifleri ----------
+def transient(dur, f, q, decay):
+    return svf_bandpass(noise(dur), f, f, q) * env(dur, 0.0002, decay)
+
+
+def s_click_crisp():
+    # fare tıkı: keskin, kuru, çok kısa
+    d = 0.04
+    s = transient(d, 3800, 3, 0.0025) + 0.5 * bell(2900, d, 0.006)
+    return finish(s, 0.6)
+
+
+def s_click_soft():
+    # telefon klavyesi tıkı: yumuşak, temiz
+    d = 0.05
+    s = transient(d, 1500, 4, 0.004) + 0.6 * osc(1250, d) * env(d, 0.0005, 0.008)
+    return finish(lowpass(s, 5000), 0.55)
+
+
+def s_click_pen():
+    # tükenmez kalem: bas-bırak çift tık
+    out = canvas(0.09)
+    place(out, transient(0.03, 3200, 4, 0.003) + 0.4 * bell(2600, 0.03, 0.005), 0)
+    place(out, 0.55 * (transient(0.03, 4200, 4, 0.0025) + 0.3 * bell(3400, 0.03, 0.004)), 0.045)
+    return finish(out, 0.6)
+
+
+def s_click_thock():
+    # mekanik klavye "thock": tok gövde + üstte tık
+    d = 0.07
+    body = osc(220, d, "sine", glide_to=150, glide_time=0.03) * env(d, 0.0005, 0.014)
+    s = transient(d, 2600, 2.5, 0.003) + 1.1 * body
+    return finish(s, 0.65)
+
+
+# ---------- 4. tur: eski mouse / klavye tıkı ----------
+def modes(dur, parts):
+    """Sönümlü sinüs toplamı: plastik/metal gövde rezonansları. parts=[(frekans, genlik, sönüm_sn)]"""
+    t = t_axis(dur)
+    return sum(a * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / dc) for f, a, dc in parts)
+
+
+def desk(x):
+    """Masa üstü kısa yansıma: kuru ama 'odada' duyulsun."""
+    return reverb(x, 0.09, 0.12)
+
+
+def microswitch(dur=0.05, pitch=1.0, amp=1.0):
+    snap = transient(dur, 5200 * pitch, 2.5, 0.0012) * 1.2
+    ping = modes(dur, [(4300 * pitch, 0.5, 0.006), (6900 * pitch, 0.25, 0.003)])
+    shell = modes(dur, [(1150 * pitch, 0.7, 0.012), (1780 * pitch, 0.4, 0.008), (640 * pitch, 0.3, 0.01)])
+    return amp * (snap + ping + shell) * env(dur, 0.0002, 10)
+
+
+def s_retro_mouse():
+    # 90'lar toplu mouse: tek, net mikroswitch tıkı
+    return finish(desk(microswitch(0.05)), 0.75)
+
+
+def s_retro_mouse_double():
+    # bas + bırak (bırakma daha ince ve kısık)
+    out = canvas(0.12)
+    place(out, microswitch(0.05), 0)
+    place(out, microswitch(0.04, 1.12, 0.45), 0.065)
+    return finish(desk(out), 0.75)
+
+
+def s_retro_spring():
+    # yaylı eski klavye: önce yayın 'tık'ı, hemen ardından tuşun dibe vurması 'tak'
+    out = canvas(0.12)
+    click = transient(0.04, 3600, 3, 0.0015) + modes(0.04, [(3100, 0.6, 0.02), (5400, 0.2, 0.01)])
+    clack = transient(0.06, 900, 1.5, 0.004) * 1.2 + modes(0.06, [(720, 0.9, 0.018), (1340, 0.5, 0.01), (2250, 0.25, 0.006)])
+    ring = modes(0.12, [(2950, 0.06, 0.05)])  # yayın hafif çınlaması
+    place(out, click, 0)
+    place(out, clack, 0.014)
+    out += ring
+    return finish(desk(out), 0.8)
+
+
+def s_retro_key():
+    # bej ofis klavyesi: kuru, plastik 'tak'
+    d = 0.07
+    s = transient(d, 2400, 2, 0.002) + modes(d, [(980, 0.8, 0.014), (1650, 0.5, 0.009), (2700, 0.2, 0.005)])
+    return finish(desk(s), 0.75)
+
+
 SOUNDS = {
     "tap": s_tap,
     "tick": s_tick,
@@ -347,6 +544,24 @@ SOUNDS = {
     "toggle_on": s_toggle_on,
     "toggle_off": s_toggle_off,
     "whoosh": s_whoosh,
+    # 2. tur alternatifleri (sona eklenir ki öncekilerin rastgele gürültüsü değişmesin)
+    "tap_bubble": s_tap_bubble,
+    "tap_wood": s_tap_wood,
+    "tap_glass": s_tap_glass,
+    "turn_swipe": s_turn_swipe,
+    "turn_marimba": s_turn_marimba,
+    "turn_rise": s_turn_rise,
+    "win_fanfare": s_win_fanfare,
+    "win_party": s_win_party,
+    "win_retro": s_win_retro,
+    "click_crisp": s_click_crisp,
+    "click_soft": s_click_soft,
+    "click_pen": s_click_pen,
+    "click_thock": s_click_thock,
+    "retro_mouse": s_retro_mouse,
+    "retro_mouse2": s_retro_mouse_double,
+    "retro_spring": s_retro_spring,
+    "retro_key": s_retro_key,
 }
 
 
@@ -360,7 +575,7 @@ def write_wav(path, x):
 
 
 if __name__ == "__main__":
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "assets/sounds"
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else "build/sound_candidates"
     only = set(sys.argv[2:])
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in SOUNDS.items():

@@ -42,7 +42,10 @@ class Header extends StatelessWidget {
         RoundIconButton(
           icon: Icons.arrow_back_rounded,
           tooltip: context.t('common.back'),
-          onTap: () => Navigator.of(context).maybePop(),
+          onTap: () {
+            Fx.play(Sfx.back);
+            Navigator.of(context).maybePop();
+          },
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -90,6 +93,9 @@ class PopButton extends StatefulWidget {
   final ButtonVariant variant;
   final bool large;
 
+  /// Dokununca çalan ses; kendi sesi olan eylemlerde null verilir.
+  final Sfx? sound;
+
   const PopButton({
     super.key,
     required this.label,
@@ -97,6 +103,7 @@ class PopButton extends StatefulWidget {
     this.variant = ButtonVariant.primary,
     this.large = true,
     this.sublabel,
+    this.sound = Sfx.tap,
   });
 
   @override
@@ -138,6 +145,7 @@ class _PopButtonState extends State<PopButton> {
               ? null
               : () {
                   Fx.light();
+                  if (widget.sound != null) Fx.play(widget.sound!);
                   widget.onPressed!();
                 },
           child: Padding(
@@ -261,6 +269,7 @@ class ToggleRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () {
           Fx.tick();
+          Fx.play(value ? Sfx.toggleOff : Sfx.toggleOn);
           onChanged(!value);
         },
         child: Padding(
@@ -326,6 +335,7 @@ class Segmented<T> extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   Fx.tick();
+                  Fx.play(Sfx.tick);
                   onChanged(v);
                 },
                 child: AnimatedContainer(
@@ -374,6 +384,7 @@ class NumberStepper extends StatelessWidget {
                 ? null
                 : () {
                     Fx.tick();
+                    Fx.play(Sfx.tick);
                     onChanged(next);
                   },
             child: SizedBox(width: 44, height: 44, child: Icon(icon, color: th.onSecondary, size: 24)),
@@ -459,7 +470,10 @@ Future<bool> confirmDialog(BuildContext context, {required String title, require
       content: Text(message, style: TextStyle(color: th.text, fontSize: 16)),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
+          onPressed: () {
+            Fx.play(Sfx.back);
+            Navigator.pop(ctx, false);
+          },
           child: Text(context.t('common.cancel'), style: TextStyle(color: th.textMuted, fontWeight: FontWeight.w800)),
         ),
         TextButton(
