@@ -8,6 +8,7 @@ import '../logic/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/game_parts.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ui.dart';
 
 class GameOverScreen extends StatefulWidget {
@@ -66,7 +67,9 @@ class _GameOverScreenState extends State<GameOverScreen> with SingleTickerProvid
                   child: Transform.scale(scale: 1 + v.abs() * 0.05, child: child),
                 );
               },
-              child: const Text('🏆', textAlign: TextAlign.center, style: TextStyle(fontSize: 96)),
+              child: Center(
+                child: GlyphIcon(Glyph.trophy, size: 116, fill: th.secondary, outline: th.border, detail: Colors.white),
+              ),
             ),
             const SizedBox(height: 8),
             Appear(
@@ -93,11 +96,19 @@ class _GameOverScreenState extends State<GameOverScreen> with SingleTickerProvid
                   Expanded(
                     child: Panel(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${winnerId == id ? '👑 ' : ''}${game.teams[id]!.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: th.teamColor(id == TeamId.a), fontWeight: FontWeight.w900, fontSize: 15)),
+                        Row(children: [
+                          if (winnerId == id) ...[
+                            GlyphIcon(Glyph.crown, size: 20, fill: th.secondary, outline: th.border, detail: Palette.tomato),
+                            const SizedBox(width: 6),
+                          ],
+                          Expanded(
+                            child: Text(game.teams[id]!.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: th.teamColor(id == TeamId.a), fontWeight: FontWeight.w900, fontSize: 15)),
+                          ),
+                        ]),
                         Text('${game.teams[id]!.score}', style: display(40, th.text)),
                       ]),
                     ),

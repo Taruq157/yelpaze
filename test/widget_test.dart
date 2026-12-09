@@ -43,8 +43,9 @@ void main() {
     await tester.tap(find.textContaining('İbreyi kilitle'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(app.phase, Phase.opponent);
-    await tester.tap(find.text('◀ Solunda'));
-    await tester.pump(const Duration(milliseconds: 2000));
+    await tester.tap(find.text('Solunda'));
+    // açılış → takım puanı → (varsa) rakip +1 sırayla oynar; "Puanları gör" sonra açılır
+    await tester.pump(const Duration(milliseconds: 3500));
     expect(app.phase, Phase.reveal);
     expect(app.game!.round.result, isNotNull);
 

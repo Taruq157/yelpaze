@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../audio/feedback.dart';
 import '../logic/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ui.dart';
 
 const _deckColors = [Palette.tomato, Palette.mustard, Palette.pink, Palette.violet, Palette.teal];
@@ -27,11 +29,29 @@ class _CardRow extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(children: [
-              const TextSpan(text: '● ', style: TextStyle(color: Palette.sky)),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: GlyphIcon(Glyph.dot, size: 13, fill: Palette.sky, outline: th.border),
+                ),
+              ),
               TextSpan(text: card.left),
-              TextSpan(text: '  ↔  ', style: TextStyle(color: th.textMuted)),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: GlyphIcon(Glyph.swap, size: 16, fill: th.textMuted),
+                ),
+              ),
               TextSpan(text: card.right),
-              const TextSpan(text: ' ●', style: TextStyle(color: Palette.pink)),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: GlyphIcon(Glyph.dot, size: 13, fill: Palette.pink, outline: th.border),
+                ),
+              ),
             ]),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -43,14 +63,20 @@ class _CardRow extends StatelessWidget {
             tooltip: context.t('common.edit'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.edit_rounded, color: th.text, size: 20),
-            onPressed: onEdit,
+            onPressed: () {
+              Fx.play(Sfx.tap);
+              onEdit!();
+            },
           ),
         if (onDelete != null)
           IconButton(
             tooltip: context.t('common.delete'),
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.delete_rounded, color: th.primary, size: 20),
-            onPressed: onDelete,
+            onPressed: () {
+              Fx.play(Sfx.tap);
+              onDelete!();
+            },
           ),
       ]),
     );
@@ -210,7 +236,10 @@ class _DecksScreenState extends State<DecksScreen> {
           expanded: isOpen,
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
-            onTap: () => setState(() => _open = isOpen ? null : d.id),
+            onTap: () {
+              Fx.play(Sfx.tap);
+              setState(() => _open = isOpen ? null : d.id);
+            },
             child: Row(children: [
               Container(
                 width: 34,

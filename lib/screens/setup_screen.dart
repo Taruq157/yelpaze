@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../audio/feedback.dart';
 import '../logic/game.dart';
 import '../logic/models.dart';
 import '../logic/scoring.dart';
 import '../state/app_state.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ui.dart';
 import 'game_screen.dart';
 
@@ -177,11 +179,22 @@ class _DeckChip extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            onTap: disabled ? null : onTap,
+            onTap: disabled
+                ? null
+                : () {
+                    Fx.play(Sfx.tap);
+                    onTap();
+                  },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('${on ? '✓ ' : ''}$name', style: TextStyle(color: fg, fontWeight: FontWeight.w900, fontSize: 15)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (on) ...[
+                    GlyphIcon(Glyph.check, size: 15, fill: fg),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(name, style: TextStyle(color: fg, fontWeight: FontWeight.w900, fontSize: 15)),
+                ]),
                 Text(count,
                     style: TextStyle(color: on ? th.onSecondary : th.textMuted, fontWeight: FontWeight.w600, fontSize: 12)),
               ]),

@@ -70,7 +70,10 @@ class SpectrumCardView extends StatelessWidget {
 class Scoreboard extends StatelessWidget {
   final GameState game;
   final TeamId? active;
-  const Scoreboard({super.key, required this.game, required this.active});
+
+  /// Henüz gösterilmemiş (açılış animasyonu süren) puanlar; tablodan düşülür.
+  final Map<TeamId, int> hold;
+  const Scoreboard({super.key, required this.game, required this.active, this.hold = const {}});
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +82,13 @@ class Scoreboard extends StatelessWidget {
       final team = game.teams[id]!;
       final color = th.teamColor(id == TeamId.a);
       final on = active == id;
+      final score = team.score - (hold[id] ?? 0);
       return Expanded(
         child: AnimatedScale(
           scale: on ? 1 : 0.94,
           duration: const Duration(milliseconds: 200),
           child: Semantics(
-            label: '${team.name}: ${team.score}',
+            label: '${team.name}: $score',
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
@@ -98,14 +102,20 @@ class Scoreboard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: on ? Colors.white : th.text, fontSize: 13, fontWeight: FontWeight.w800)),
-                Text('${team.score}',
-                    style: TextStyle(
-                        color: on ? Colors.white : color, fontSize: 26, fontWeight: FontWeight.w900, height: 1.15)),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  transitionBuilder: (child, a) =>
+                      ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: child),
+                  child: Text('$score',
+                      key: ValueKey(score),
+                      style: TextStyle(
+                          color: on ? Colors.white : color, fontSize: 26, fontWeight: FontWeight.w900, height: 1.15)),
+                ),
                 const SizedBox(height: 2),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
                   child: LinearProgressIndicator(
-                    value: math.min(1, team.score / game.targetScore),
+                    value: math.min(1, score / game.targetScore),
                     minHeight: 6,
                     backgroundColor: on ? Colors.white.withValues(alpha: 0.3) : th.raised,
                     valueColor: AlwaysStoppedAnimation(on ? Colors.white : color),

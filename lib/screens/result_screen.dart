@@ -7,6 +7,7 @@ import '../i18n/strings.dart';
 import '../logic/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ui.dart';
 import 'game_over_screen.dart';
 
@@ -77,6 +78,10 @@ class _ResultScreenState extends State<ResultScreen> {
       _ => context.t('result.miss'),
     };
     final gained = {result.team: result.points, oppId: result.opponentPoints};
+    // Skorlar sırayla sayılır (önce turu oynayan takım), sesler üst üste binmesin.
+    const firstCount = 750;
+    int countDelay(TeamId id) =>
+        id == result.team ? firstCount : firstCount + (result.points > 0 ? result.points * 160 + 300 : 0);
 
     Widget scoreBox(TeamId id, int delayMs) {
       final tm = game.teams[id]!;
@@ -95,7 +100,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 _CountUp(
                   from: tm.score - gained[id]!,
                   to: tm.score,
-                  delay: Duration(milliseconds: delayMs + 200),
+                  delay: Duration(milliseconds: countDelay(id)),
                   style: display(44, th.text),
                 ),
               ]),
@@ -104,7 +109,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   top: -6,
                   right: -6,
                   child: Appear(
-                    delay: Duration(milliseconds: delayMs + 300),
+                    delay: Duration(milliseconds: countDelay(id)),
                     zoom: true,
                     curve: Curves.elasticOut,
                     duration: const Duration(milliseconds: 700),
@@ -196,9 +201,15 @@ class _ResultScreenState extends State<ResultScreen> {
             Appear(
               delay: const Duration(milliseconds: 900),
               zoom: true,
-              child: Text('★ ${context.t('result.bonusTurn', {'team': team.name})}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: th.accent, fontSize: 18, fontWeight: FontWeight.w900)),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                GlyphIcon(Glyph.star, size: 22, fill: th.secondary, outline: th.border),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(context.t('result.bonusTurn', {'team': team.name}),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: th.accent, fontSize: 18, fontWeight: FontWeight.w900)),
+                ),
+              ]),
             ),
           ],
           const Spacer(),

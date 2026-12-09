@@ -4,6 +4,7 @@ import '../audio/feedback.dart';
 import '../i18n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'glyphs.dart';
 
 /// Tüm ekranların temeli: güvenli alan + tema arka planı.
 class Screen extends StatelessWidget {
@@ -42,10 +43,7 @@ class Header extends StatelessWidget {
         RoundIconButton(
           icon: Icons.arrow_back_rounded,
           tooltip: context.t('common.back'),
-          onTap: () {
-            Fx.play(Sfx.back);
-            Navigator.of(context).maybePop();
-          },
+          onTap: () => Navigator.of(context).maybePop(),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -75,7 +73,10 @@ class RoundIconButton extends StatelessWidget {
         shape: CircleBorder(side: BorderSide(color: th.border, width: 3)),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: onTap,
+          onTap: () {
+            Fx.play(Sfx.tap);
+            onTap();
+          },
           child: SizedBox(width: size, height: size, child: Icon(icon, color: th.text, size: size * 0.5)),
         ),
       ),
@@ -96,6 +97,9 @@ class PopButton extends StatefulWidget {
   /// Dokununca çalan ses; kendi sesi olan eylemlerde null verilir.
   final Sfx? sound;
 
+  /// Yazının solunda / sağında çizilen simge.
+  final Glyph? leading, trailing;
+
   const PopButton({
     super.key,
     required this.label,
@@ -104,6 +108,8 @@ class PopButton extends StatefulWidget {
     this.large = true,
     this.sublabel,
     this.sound = Sfx.tap,
+    this.leading,
+    this.trailing,
   });
 
   @override
@@ -168,16 +174,28 @@ class _PopButtonState extends State<PopButton> {
                     : const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
                 decoration: BoxDecoration(color: bg, borderRadius: radius, border: Border.all(color: th.border, width: 3)),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: widget.large ? 21 : 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.3,
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (widget.leading != null) ...[
+                      GlyphIcon(widget.leading!, size: widget.large ? 22 : 17, fill: fg),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: fg,
+                          fontSize: widget.large ? 21 : 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
                     ),
-                  ),
+                    if (widget.trailing != null) ...[
+                      const SizedBox(width: 8),
+                      GlyphIcon(widget.trailing!, size: widget.large ? 22 : 17, fill: fg),
+                    ],
+                  ]),
                   if (widget.sublabel != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
@@ -384,7 +402,7 @@ class NumberStepper extends StatelessWidget {
                 ? null
                 : () {
                     Fx.tick();
-                    Fx.play(Sfx.tick);
+                    Fx.play(Sfx.tap);
                     onChanged(next);
                   },
             child: SizedBox(width: 44, height: 44, child: Icon(icon, color: th.onSecondary, size: 24)),
@@ -471,13 +489,16 @@ Future<bool> confirmDialog(BuildContext context, {required String title, require
       actions: [
         TextButton(
           onPressed: () {
-            Fx.play(Sfx.back);
+            Fx.play(Sfx.tap);
             Navigator.pop(ctx, false);
           },
           child: Text(context.t('common.cancel'), style: TextStyle(color: th.textMuted, fontWeight: FontWeight.w800)),
         ),
         TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
+          onPressed: () {
+            Fx.play(Sfx.tap);
+            Navigator.pop(ctx, true);
+          },
           child: Text(confirm, style: TextStyle(color: th.primary, fontWeight: FontWeight.w900)),
         ),
       ],

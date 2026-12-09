@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/dial.dart';
 import '../widgets/game_parts.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ui.dart';
 import 'result_screen.dart';
 
@@ -43,8 +44,10 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
   bool _hasPeeked = false;
   DateTime _pressStart = DateTime.now();
   Timer? _closeTimer;
-  Timer? _revealTimer;
-  late bool _showPoints;
+  final List<Timer> _timers = [];
+
+  /// Açılış sırası: takımın puanı → rakibin +1'i → "Skoru gör" açılır.
+  late bool _showPoints, _showOpp, _seqDone;
 
   @override
   void initState() {
@@ -53,17 +56,24 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
     final revealed = app.phase == Phase.reveal;
     _curtain = AnimationController(vsync: this, lowerBound: -1, upperBound: 2, value: revealed ? 1 : 0);
     _needle = app.game!.round.needle ?? 90;
-    _showPoints = revealed;
+    _showPoints = _showOpp = _seqDone = revealed;
     if (app.phase == Phase.handoff) {
-      Fx.playAfter(Sfx.turn, const Duration(milliseconds: 150));
-      if (app.game!.round.isBonus) Fx.playAfter(Sfx.bonus, const Duration(milliseconds: 450));
+      _after(const Duration(milliseconds: 150), () => Fx.play(Sfx.turn));
+      if (app.game!.round.isBonus) _after(const Duration(milliseconds: 450), () => Fx.play(Sfx.bonus));
     }
   }
+
+  /// Ekran kapanınca iptal edilen zamanlayıcı.
+  void _after(Duration d, VoidCallback f) => _timers.add(Timer(d, () {
+        if (mounted) f();
+      }));
 
   @override
   void dispose() {
     _closeTimer?.cancel();
-    _revealTimer?.cancel();
+    for (final t in _timers) {
+      t.cancel();
+    }
     _curtain.dispose();
     super.dispose();
   }
@@ -90,6 +100,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
 
   void _onPeekDown() {
     _pressStart = DateTime.now();
+    Fx.play(Sfx.tap);
     _openCurtain();
   }
 
@@ -106,20 +117,27 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
   Future<void> _reveal() async {
     Fx.play(Sfx.reveal);
     Fx.heavy();
-    _revealTimer = Timer(const Duration(milliseconds: 1350), () {
-      if (!mounted) return;
-      setState(() => _showPoints = true);
+    _after(const Duration(milliseconds: 1350), () {
       final result = context.appRead.game?.round.result;
       final pts = result?.points ?? 0;
-      Fx.play(Sfx.forPoints(pts));
+      final sfx = Sfx.forPoints(pts);
+      setState(() => _showPoints = true);
+      Fx.play(sfx); // açılış sesini susturur
       if (pts > 0) {
         Fx.success();
       } else {
         Fx.warning();
       }
-      // Rakip sol/sağı bildiyse kendi puan sesinden sonra kısa "ding".
+      // Rakibin +1'i, takımın puan sesi bittikten sonra gelir: sesler üst üste binmez.
       if ((result?.opponentPoints ?? 0) > 0) {
-        Fx.playAfter(Sfx.coin, Duration(milliseconds: pts >= 3 ? 750 : 550));
+        _after(sfx.length, () {
+          setState(() => _showOpp = true);
+          Fx.play(Sfx.coin);
+          Fx.light();
+          _after(Sfx.coin.length, () => setState(() => _seqDone = true));
+        });
+      } else {
+        _after(sfx.length, () => setState(() => _seqDone = true));
       }
     });
     await _curtain.animateTo(-0.04, duration: const Duration(milliseconds: 220), curve: Curves.easeOutQuad);
@@ -135,6 +153,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
       confirm: context.t('game.quit'),
     );
     if (!ok || !mounted) return;
+    Fx.stopExclusive();
     final app = context.appRead;
     Navigator.of(context).popUntil((r) => r.isFirst);
     app.quit();
@@ -188,14 +207,23 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
                 zoom: true,
                 curve: Curves.elasticOut,
                 duration: const Duration(milliseconds: 700),
-                child: _Pill(text: '★ ${context.t('game.bonus')}', color: th.secondary, textColor: th.onSecondary),
+                child: _Pill(
+                    text: context.t('game.bonus'), glyph: Glyph.star, color: th.secondary, textColor: th.onSecondary),
               ),
             ],
             const Spacer(),
             RoundIconButton(icon: Icons.close_rounded, tooltip: context.t('game.quit'), onTap: _confirmQuit, size: 36),
           ]),
           const SizedBox(height: 8),
-          Scoreboard(game: game, active: phase == Phase.opponent ? round.team.other : round.team),
+          Scoreboard(
+            game: game,
+            active: phase == Phase.opponent ? round.team.other : round.team,
+            // Açılışta puanlar rozet çıkana kadar tabloya yansımaz.
+            hold: {
+              if (phase == Phase.reveal && result != null && !_showPoints) round.team: result.points,
+              if (phase == Phase.reveal && result != null && !_showOpp) round.team.other: result.opponentPoints,
+            },
+          ),
           const SizedBox(height: 10),
           SpectrumCardView(card: round.card),
           // Kadran
@@ -215,29 +243,20 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
                     onNeedleChange: (a) => setState(() => _needle = a),
                   ),
                 ),
-                if (phase == Phase.reveal && _showPoints && result != null)
-                  Positioned(
-                    top: 8,
-                    right: 4,
-                    child: Appear(
-                      zoom: true,
-                      curve: Curves.elasticOut,
-                      duration: const Duration(milliseconds: 800),
-                      child: Transform.rotate(
-                        angle: -8 * math.pi / 180,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 76),
-                          height: 76,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: result.points > 0 ? th.secondary : th.surface,
-                            borderRadius: BorderRadius.circular(38),
-                            border: Border.all(color: th.border, width: 3),
-                          ),
-                          child: Text(result.points > 0 ? '+${result.points}' : '0',
-                              style: display(34, result.points > 0 ? th.onSecondary : th.text)),
-                        ),
-                      ),
+                if (phase == Phase.reveal && result != null && _showPoints)
+                  _sideBadge(
+                    left: isA,
+                    child: _PointsBadge(points: result.points, color: teamColor, label: team.name, tilt: isA ? -8 : 8),
+                  ),
+                if (phase == Phase.reveal && result != null && _showOpp && result.opponentPoints > 0)
+                  _sideBadge(
+                    left: !isA,
+                    child: _OpponentBadge(
+                      points: result.opponentPoints,
+                      direction: result.opponentGuess,
+                      color: oppColor,
+                      label: opponent.name,
+                      tilt: isA ? 8 : -8,
                     ),
                   ),
               ]);
@@ -298,11 +317,17 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(children: [
-                      Text(
-                        '👁 ${_hasPeeked ? context.t('game.peekAgain') : context.t('game.peekButton')}',
-                        style: TextStyle(
-                            color: _peeking ? Colors.white : th.text, fontSize: 19, fontWeight: FontWeight.w900),
-                      ),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        GlyphIcon(Glyph.eye, size: 28, fill: Colors.white, outline: th.border, detail: th.curtain),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _hasPeeked ? context.t('game.peekAgain') : context.t('game.peekButton'),
+                            style: TextStyle(
+                                color: _peeking ? Colors.white : th.text, fontSize: 19, fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                      ]),
                       const SizedBox(height: 2),
                       Text(context.t('game.peekHint'),
                           textAlign: TextAlign.center,
@@ -331,8 +356,8 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
       case Phase.guess:
         return [
           PopButton(
-            label: '🔒 ${context.t('game.lock')}',
-            sound: null,
+            label: context.t('game.lock'),
+            leading: Glyph.lock,
             onPressed: () {
               Fx.heavy();
               Fx.play(Sfx.lock);
@@ -347,8 +372,8 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
             Expanded(
               child: PopButton(
                 label: context.t('game.left'),
+                leading: Glyph.arrowLeft,
                 variant: v,
-                sound: null,
                 onPressed: () {
                   app.guessSide(Direction.left);
                   _reveal();
@@ -359,8 +384,8 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
             Expanded(
               child: PopButton(
                 label: context.t('game.right'),
+                trailing: Glyph.arrowRight,
                 variant: v,
-                sound: null,
                 onPressed: () {
                   app.guessSide(Direction.right);
                   _reveal();
@@ -374,7 +399,7 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
           PopButton(
             label: context.t('game.seeScore'),
             variant: ButtonVariant.secondary,
-            onPressed: _showPoints
+            onPressed: _seqDone
                 ? () => Navigator.of(context).push(PageRouteBuilder(
                       pageBuilder: (_, _, _) => const ResultScreen(),
                       transitionsBuilder: (_, a, _, child) => FadeTransition(
@@ -395,8 +420,9 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
 
 class _Pill extends StatelessWidget {
   final String text;
+  final Glyph? glyph;
   final Color color, textColor;
-  const _Pill({required this.text, required this.color, required this.textColor});
+  const _Pill({required this.text, required this.color, required this.textColor, this.glyph});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -406,8 +432,116 @@ class _Pill extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: context.yt.border, width: 2.5),
         ),
-        child: Text(text, style: TextStyle(color: textColor, fontWeight: FontWeight.w900, fontSize: 14)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (glyph != null) ...[
+            GlyphIcon(glyph!, size: 16, fill: Colors.white, outline: context.yt.border),
+            const SizedBox(width: 5),
+          ],
+          Text(text, style: TextStyle(color: textColor, fontWeight: FontWeight.w900, fontSize: 14)),
+        ]),
       );
+}
+
+/// Kadranın sol/sağ üst köşesine, puanı alan takımın tarafına yerleşen rozet.
+Widget _sideBadge({required bool left, required Widget child}) => Positioned(
+      top: 4,
+      left: left ? 2 : null,
+      right: left ? null : 2,
+      child: Appear(zoom: true, curve: Curves.elasticOut, duration: const Duration(milliseconds: 800), child: child),
+    );
+
+/// Rozetin altındaki takım adı.
+class _TeamTag extends StatelessWidget {
+  final String label;
+  final Color color;
+  const _TeamTag({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(maxWidth: 100),
+        margin: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: context.yt.border, width: 2),
+        ),
+        child: Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
+      );
+}
+
+/// Turu oynayan takımın puanı (+4/+3/+2 ya da 0).
+class _PointsBadge extends StatelessWidget {
+  final int points;
+  final Color color;
+  final String label;
+  final double tilt;
+  const _PointsBadge({required this.points, required this.color, required this.label, required this.tilt});
+
+  @override
+  Widget build(BuildContext context) {
+    final th = context.yt;
+    final scored = points > 0;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Transform.rotate(
+        angle: tilt * math.pi / 180,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 76),
+          height: 76,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: scored ? color : th.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: th.border, width: 3),
+            boxShadow: [BoxShadow(color: th.shadow, offset: const Offset(3, 3))],
+          ),
+          child: Text(scored ? '+$points' : '0', style: display(32, scored ? Colors.white : th.text)),
+        ),
+      ),
+      _TeamTag(label: label, color: color),
+    ]);
+  }
+}
+
+/// Rakip, hedefin yönünü (sol/sağ) bildiyse: tahmin ettiği yön oku + puan.
+class _OpponentBadge extends StatelessWidget {
+  final int points;
+  final Direction? direction;
+  final Color color;
+  final String label;
+  final double tilt;
+  const _OpponentBadge(
+      {required this.points, required this.direction, required this.color, required this.label, required this.tilt});
+
+  @override
+  Widget build(BuildContext context) {
+    final th = context.yt;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Transform.rotate(
+        angle: tilt * math.pi / 180,
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(color: th.border, width: 3),
+            boxShadow: [BoxShadow(color: th.shadow, offset: const Offset(3, 3))],
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            if (direction != null)
+              GlyphIcon(direction == Direction.left ? Glyph.arrowLeft : Glyph.arrowRight,
+                  size: 22, fill: th.secondary, outline: th.border),
+            Text('+$points', style: display(22, Colors.white)),
+          ]),
+        ),
+      ),
+      _TeamTag(label: label, color: color),
+    ]);
+  }
 }
 
 /// "Hedefi göster" düğmesinin kesikli çerçevesi.
