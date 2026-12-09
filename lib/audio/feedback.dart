@@ -64,30 +64,36 @@ class Fx {
   /// Kısa seslerin en az bu aralıkla çalınması (kadranı hızlı çevirince cızırtı olmasın).
   static const _rapidGap = Duration(milliseconds: 35);
 
+  /// Efektler ses odağı istemez, birbirinin (ve telefondaki müziğin) üstüne karışır.
+  /// Varsayılan "gain" odağında her yeni ses öncekini susturuyordu: art arda basınca sessizlik.
+  static final _context = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+
   static void init(AppState app) {
     _app = app;
     for (final s in Sfx.values) {
-      final count = s.rapid ? 3 : 1;
-      final list = <AudioPlayer>[];
-      for (var i = 0; i < count; i++) {
-        try {
-          final p = AudioPlayer();
-          // Kısa sesler gecikmesiz moda (Android'de SoundPool).
-          final ready = s.rapid || s == Sfx.toggleOn || s == Sfx.toggleOff
-              ? p.setPlayerMode(PlayerMode.lowLatency)
-              : Future<void>.value();
-          ready
-              .then((_) => p.setReleaseMode(ReleaseMode.stop))
-              .then((_) => p.setVolume(s.volume))
-              .then((_) => p.setSource(AssetSource('sounds/${s.file}.wav')))
-              .catchError((_) {});
-          list.add(p);
-        } catch (_) {
-          // ses yüklenemezse oyun sessiz devam eder
-        }
-      }
+      final list = [for (var i = 0; i < (s.rapid ? 3 : 1); i++) AudioPlayer()];
       _players[s] = list;
       _next[s] = 0;
+      _load(s, list);
+    }
+  }
+
+  /// Oynatıcıları SIRAYLA hazırlar. Android'in gecikmesiz modunda (SoundPool) aynı dosyayı
+  /// kullanan oynatıcılar dosya kimliğini ilk oynatıcıdan kopyalar; ilki yüklenmeden
+  /// hazırlananlar kimliksiz kalıp hiç ses çıkarmıyordu (art arda basınca 3 tıktan 2'si sessiz).
+  static Future<void> _load(Sfx s, List<AudioPlayer> list) async {
+    // Kısa sesler gecikmesiz moda (Android'de SoundPool).
+    final lowLatency = s.rapid || s == Sfx.toggleOn || s == Sfx.toggleOff;
+    for (final p in list) {
+      try {
+        await p.setAudioContext(_context);
+        if (lowLatency) await p.setPlayerMode(PlayerMode.lowLatency);
+        await p.setReleaseMode(ReleaseMode.stop);
+        await p.setVolume(s.volume);
+        await p.setSource(AssetSource('sounds/${s.file}.wav')); // hazır olana kadar bekler
+      } catch (_) {
+        // ses yüklenemezse oyun sessiz devam eder
+      }
     }
   }
 
