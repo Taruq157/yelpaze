@@ -1,0 +1,839 @@
+{
+  "decks": [
+    {
+      "id": "genel",
+      "name": "deck.genel",
+      "cards": [
+        {
+          "id": "genel-001",
+          "left": "Soğuk",
+          "right": "Sıcak"
+        },
+        {
+          "id": "genel-002",
+          "left": "Sessiz",
+          "right": "Gürültülü"
+        },
+        {
+          "id": "genel-003",
+          "left": "Ucuz",
+          "right": "Pahalı"
+        },
+        {
+          "id": "genel-004",
+          "left": "Eski moda",
+          "right": "Modern"
+        },
+        {
+          "id": "genel-005",
+          "left": "Öğrenmesi kolay",
+          "right": "Öğrenmesi zor"
+        },
+        {
+          "id": "genel-006",
+          "left": "Yavaş",
+          "right": "Hızlı"
+        },
+        {
+          "id": "genel-007",
+          "left": "Minicik",
+          "right": "Devasa"
+        },
+        {
+          "id": "genel-008",
+          "left": "Sıkıcı iş",
+          "right": "Heyecanlı iş"
+        },
+        {
+          "id": "genel-009",
+          "left": "Kırsal",
+          "right": "Şehirli"
+        },
+        {
+          "id": "genel-010",
+          "left": "Yumuşak",
+          "right": "Sert"
+        },
+        {
+          "id": "genel-011",
+          "left": "Az bilinen",
+          "right": "Herkesin bildiği"
+        },
+        {
+          "id": "genel-012",
+          "left": "Gereksiz icat",
+          "right": "Hayat kurtaran icat"
+        },
+        {
+          "id": "genel-013",
+          "left": "Kısa süren",
+          "right": "Ömür boyu süren"
+        },
+        {
+          "id": "genel-014",
+          "left": "Sabahçı işi",
+          "right": "Gece kuşu işi"
+        },
+        {
+          "id": "genel-015",
+          "left": "Zararsız hayvan",
+          "right": "Tehlikeli hayvan"
+        },
+        {
+          "id": "genel-016",
+          "left": "Kötü hediye",
+          "right": "Harika hediye"
+        },
+        {
+          "id": "genel-017",
+          "left": "Hafif",
+          "right": "Ağır"
+        },
+        {
+          "id": "genel-018",
+          "left": "Çirkin kelime",
+          "right": "Kulağa hoş gelen kelime"
+        },
+        {
+          "id": "genel-019",
+          "left": "Cebe sığar",
+          "right": "Taşınması imkânsız"
+        },
+        {
+          "id": "genel-020",
+          "left": "Yaz eşyası",
+          "right": "Kış eşyası"
+        },
+        {
+          "id": "genel-021",
+          "left": "Kâbus tatil yeri",
+          "right": "Rüya tatil yeri"
+        },
+        {
+          "id": "genel-022",
+          "left": "Kupkuru",
+          "right": "Sırılsıklam"
+        },
+        {
+          "id": "genel-023",
+          "left": "Tertemiz",
+          "right": "Pis"
+        },
+        {
+          "id": "genel-024",
+          "left": "Keyifli ev işi",
+          "right": "İşkence gibi ev işi"
+        },
+        {
+          "id": "genel-025",
+          "left": "Doğal",
+          "right": "Yapay"
+        },
+        {
+          "id": "genel-026",
+          "left": "Nadir bulunan",
+          "right": "Her evde olan"
+        },
+        {
+          "id": "genel-027",
+          "left": "Kendin yaparsın",
+          "right": "Ustaya yaptırırsın"
+        },
+        {
+          "id": "genel-028",
+          "left": "Çocuklar sever",
+          "right": "Yetişkinler sever"
+        },
+        {
+          "id": "genel-029",
+          "left": "Gereksiz uygulama",
+          "right": "Vazgeçilmez uygulama"
+        },
+        {
+          "id": "genel-030",
+          "left": "Kötü koku",
+          "right": "Güzel koku"
+        },
+        {
+          "id": "genel-031",
+          "left": "Yürüyerek gidilir",
+          "right": "Uçakla gidilir"
+        },
+        {
+          "id": "genel-032",
+          "left": "Basit meslek",
+          "right": "Karmaşık meslek"
+        },
+        {
+          "id": "genel-033",
+          "left": "Huzur veren ses",
+          "right": "Sinir bozan ses"
+        },
+        {
+          "id": "genel-034",
+          "left": "Kalabalık yer",
+          "right": "Issız yer"
+        },
+        {
+          "id": "genel-035",
+          "left": "Günlük kıyafet",
+          "right": "Özel gün kıyafeti"
+        }
+      ]
+    },
+    {
+      "id": "yemek",
+      "name": "deck.yemek",
+      "cards": [
+        {
+          "id": "yemek-001",
+          "left": "Tatlı",
+          "right": "Tuzlu"
+        },
+        {
+          "id": "yemek-002",
+          "left": "Hafif yemek",
+          "right": "Ağır yemek"
+        },
+        {
+          "id": "yemek-003",
+          "left": "Kahvaltılık",
+          "right": "Akşam yemeği"
+        },
+        {
+          "id": "yemek-004",
+          "left": "Sokak lezzeti",
+          "right": "Lüks restoran yemeği"
+        },
+        {
+          "id": "yemek-005",
+          "left": "Kolay tarif",
+          "right": "Ustalık isteyen tarif"
+        },
+        {
+          "id": "yemek-006",
+          "left": "Çocukların kaçtığı",
+          "right": "Çocukların bayıldığı"
+        },
+        {
+          "id": "yemek-007",
+          "left": "Yazın yenir",
+          "right": "Kışın yenir"
+        },
+        {
+          "id": "yemek-008",
+          "left": "Hiç acı değil",
+          "right": "Ateş gibi acı"
+        },
+        {
+          "id": "yemek-009",
+          "left": "Sağlıklı",
+          "right": "Sağlıksız"
+        },
+        {
+          "id": "yemek-010",
+          "left": "Elle yenir",
+          "right": "Çatal bıçakla yenir"
+        },
+        {
+          "id": "yemek-011",
+          "left": "Pizzaya yakışmaz",
+          "right": "Pizzanın olmazsa olmazı"
+        },
+        {
+          "id": "yemek-012",
+          "left": "Abartılan lezzet",
+          "right": "Hakkı verilmeyen lezzet"
+        },
+        {
+          "id": "yemek-013",
+          "left": "Ertesi gün daha güzel",
+          "right": "Taze değilse yenmez"
+        },
+        {
+          "id": "yemek-014",
+          "left": "Ev yapımı olmalı",
+          "right": "Dışarıdan alınmalı"
+        },
+        {
+          "id": "yemek-015",
+          "left": "Gece yarısı yenmez",
+          "right": "Gece yarısının en iyisi"
+        },
+        {
+          "id": "yemek-016",
+          "left": "Beş dakikada hazır",
+          "right": "Saatlerce pişer"
+        },
+        {
+          "id": "yemek-017",
+          "left": "Kokusu ağır",
+          "right": "Kokusu nefis"
+        },
+        {
+          "id": "yemek-018",
+          "left": "Tek başına yenir",
+          "right": "Kalabalıkla paylaşılır"
+        },
+        {
+          "id": "yemek-019",
+          "left": "Ucuz atıştırmalık",
+          "right": "Pahalı atıştırmalık"
+        },
+        {
+          "id": "yemek-020",
+          "left": "Yumuşacık",
+          "right": "Çıtır çıtır"
+        },
+        {
+          "id": "yemek-021",
+          "left": "Buz gibi içilir",
+          "right": "Sıcacık içilir"
+        },
+        {
+          "id": "yemek-022",
+          "left": "Ekşi",
+          "right": "Bal gibi tatlı"
+        },
+        {
+          "id": "yemek-023",
+          "left": "Tek başına yetmez",
+          "right": "Tek başına öğün"
+        },
+        {
+          "id": "yemek-024",
+          "left": "Turiste önerilmez",
+          "right": "Turiste mutlaka önerilir"
+        },
+        {
+          "id": "yemek-025",
+          "left": "Diyet dostu",
+          "right": "Diyet düşmanı"
+        },
+        {
+          "id": "yemek-026",
+          "left": "Bir lokmalık",
+          "right": "Kocaman porsiyon"
+        },
+        {
+          "id": "yemek-027",
+          "left": "Sade",
+          "right": "Bol soslu"
+        },
+        {
+          "id": "yemek-028",
+          "left": "Kahve yanında",
+          "right": "Çay yanında"
+        },
+        {
+          "id": "yemek-029",
+          "left": "Yöresel",
+          "right": "Uluslararası"
+        },
+        {
+          "id": "yemek-030",
+          "left": "Unutulmuş lezzet",
+          "right": "Herkesin favorisi"
+        },
+        {
+          "id": "yemek-031",
+          "left": "Sindirimi kolay",
+          "right": "Mideye taş gibi oturur"
+        }
+      ]
+    },
+    {
+      "id": "pop",
+      "name": "deck.pop",
+      "cards": [
+        {
+          "id": "pop-001",
+          "left": "Kötü film",
+          "right": "Başyapıt film"
+        },
+        {
+          "id": "pop-002",
+          "left": "Tek seferlik hit",
+          "right": "Zamansız klasik"
+        },
+        {
+          "id": "pop-003",
+          "left": "Sevilen kötü karakter",
+          "right": "Nefret edilen iyi karakter"
+        },
+        {
+          "id": "pop-004",
+          "left": "Az izlenen dizi",
+          "right": "Herkesin konuştuğu dizi"
+        },
+        {
+          "id": "pop-005",
+          "left": "Çocuklara göre çizgi film",
+          "right": "Yetişkinlere göre çizgi film"
+        },
+        {
+          "id": "pop-006",
+          "left": "Film olmalıydı",
+          "right": "Dizi olmalıydı"
+        },
+        {
+          "id": "pop-007",
+          "left": "Felaket devam filmi",
+          "right": "İlkinden iyi devam filmi"
+        },
+        {
+          "id": "pop-008",
+          "left": "Dans ettiren şarkı",
+          "right": "Ağlatan şarkı"
+        },
+        {
+          "id": "pop-009",
+          "left": "Unutulmuş ünlü",
+          "right": "Her yerde karşımıza çıkan ünlü"
+        },
+        {
+          "id": "pop-010",
+          "left": "Hayal kırıklığı final",
+          "right": "Efsane final"
+        },
+        {
+          "id": "pop-011",
+          "left": "Gerçekçi bilimkurgu",
+          "right": "Saçma sapan bilimkurgu"
+        },
+        {
+          "id": "pop-012",
+          "left": "Bir haftalık akım",
+          "right": "Kalıcı akım"
+        },
+        {
+          "id": "pop-013",
+          "left": "Kült",
+          "right": "Ana akım"
+        },
+        {
+          "id": "pop-014",
+          "left": "Çocukken korkutan",
+          "right": "Çocukken mutlu eden"
+        },
+        {
+          "id": "pop-015",
+          "left": "Karaokede kolay",
+          "right": "Karaokede felaket"
+        },
+        {
+          "id": "pop-016",
+          "left": "Spoiler'ı önemsiz",
+          "right": "Spoiler'ı affedilmez"
+        },
+        {
+          "id": "pop-017",
+          "left": "Kitabını aratan uyarlama",
+          "right": "Kitabından iyi uyarlama"
+        },
+        {
+          "id": "pop-018",
+          "left": "Düşük bütçeli klip",
+          "right": "Dev prodüksiyon klip"
+        },
+        {
+          "id": "pop-019",
+          "left": "Hiç merak ettirmeyen",
+          "right": "Geceyi uykusuz bırakan"
+        },
+        {
+          "id": "pop-020",
+          "left": "Hafif eğlence",
+          "right": "Ağır sanat"
+        },
+        {
+          "id": "pop-021",
+          "left": "Kimsenin bilmediği oyun",
+          "right": "Herkesin oynadığı oyun"
+        },
+        {
+          "id": "pop-022",
+          "left": "Rahat oynanan oyun",
+          "right": "Sinir krizi geçirten oyun"
+        },
+        {
+          "id": "pop-023",
+          "left": "Bayatlamış caps",
+          "right": "Taze caps"
+        },
+        {
+          "id": "pop-024",
+          "left": "Eski kuşak bilir",
+          "right": "Yeni kuşak bilir"
+        },
+        {
+          "id": "pop-025",
+          "left": "Komik sahne adı",
+          "right": "Efsane sahne adı"
+        },
+        {
+          "id": "pop-026",
+          "left": "Aile filmi",
+          "right": "Gerilim filmi"
+        },
+        {
+          "id": "pop-027",
+          "left": "Unutulan reklam müziği",
+          "right": "Kafaya yapışan reklam müziği"
+        },
+        {
+          "id": "pop-028",
+          "left": "Sakin imajlı ünlü",
+          "right": "Skandallarla anılan ünlü"
+        },
+        {
+          "id": "pop-029",
+          "left": "Sıkıcı yarışma programı",
+          "right": "Nefes kesen yarışma programı"
+        },
+        {
+          "id": "pop-030",
+          "left": "Nostaljik",
+          "right": "Fütüristik"
+        },
+        {
+          "id": "pop-031",
+          "left": "Unutulabilir yan karakter",
+          "right": "Kendi dizisini hak eden yan karakter"
+        }
+      ]
+    },
+    {
+      "id": "zor",
+      "name": "deck.zor",
+      "cards": [
+        {
+          "id": "zor-001",
+          "left": "Ahlaki",
+          "right": "Ahlak dışı"
+        },
+        {
+          "id": "zor-002",
+          "left": "Önemsiz",
+          "right": "Hayati"
+        },
+        {
+          "id": "zor-003",
+          "left": "Huzur verir",
+          "right": "Huzursuz eder"
+        },
+        {
+          "id": "zor-004",
+          "left": "Doğuştan gelir",
+          "right": "Sonradan öğrenilir"
+        },
+        {
+          "id": "zor-005",
+          "left": "Özgürlük",
+          "right": "Güvenlik"
+        },
+        {
+          "id": "zor-006",
+          "left": "Bilim",
+          "right": "Sanat"
+        },
+        {
+          "id": "zor-007",
+          "left": "Rastlantı",
+          "right": "Kader"
+        },
+        {
+          "id": "zor-008",
+          "left": "Gerçek",
+          "right": "Yanılsama"
+        },
+        {
+          "id": "zor-009",
+          "left": "Bireysel",
+          "right": "Toplumsal"
+        },
+        {
+          "id": "zor-010",
+          "left": "Affedilebilir",
+          "right": "Affedilemez"
+        },
+        {
+          "id": "zor-011",
+          "left": "Anlık zevk",
+          "right": "Uzun vadeli mutluluk"
+        },
+        {
+          "id": "zor-012",
+          "left": "Beden",
+          "right": "Zihin"
+        },
+        {
+          "id": "zor-013",
+          "left": "Mantıklı",
+          "right": "Duygusal"
+        },
+        {
+          "id": "zor-014",
+          "left": "Sıradan",
+          "right": "Olağanüstü"
+        },
+        {
+          "id": "zor-015",
+          "left": "Kibar yalan",
+          "right": "Kaba doğruluk"
+        },
+        {
+          "id": "zor-016",
+          "left": "Masum",
+          "right": "Suçlu"
+        },
+        {
+          "id": "zor-017",
+          "left": "Geçmişe ait",
+          "right": "Geleceğe ait"
+        },
+        {
+          "id": "zor-018",
+          "left": "Doğa yasası",
+          "right": "Toplum kuralı"
+        },
+        {
+          "id": "zor-019",
+          "left": "Sadece insan yapabilir",
+          "right": "Makine daha iyi yapar"
+        },
+        {
+          "id": "zor-020",
+          "left": "Bilinen",
+          "right": "Bilinemez"
+        },
+        {
+          "id": "zor-021",
+          "left": "Ödüllendirilmeli",
+          "right": "Cezalandırılmalı"
+        },
+        {
+          "id": "zor-022",
+          "left": "Değişmez",
+          "right": "Sürekli değişen"
+        },
+        {
+          "id": "zor-023",
+          "left": "Ucuz mutluluk",
+          "right": "Pahalı mutluluk"
+        },
+        {
+          "id": "zor-024",
+          "left": "Kahramanlık",
+          "right": "Aptallık"
+        },
+        {
+          "id": "zor-025",
+          "left": "Cesaret",
+          "right": "Delilik"
+        },
+        {
+          "id": "zor-026",
+          "left": "Normal",
+          "right": "Tuhaf"
+        },
+        {
+          "id": "zor-027",
+          "left": "Erdem",
+          "right": "Kusur"
+        },
+        {
+          "id": "zor-028",
+          "left": "Sahip olunur",
+          "right": "Yaşanır"
+        },
+        {
+          "id": "zor-029",
+          "left": "Zaman kaybı",
+          "right": "Zamanın en iyi kullanımı"
+        },
+        {
+          "id": "zor-030",
+          "left": "Kolay karar",
+          "right": "Zor ikilem"
+        },
+        {
+          "id": "zor-031",
+          "left": "Olmasa da olur",
+          "right": "Olmazsa olmaz"
+        },
+        {
+          "id": "zor-032",
+          "left": "Bencil",
+          "right": "Fedakâr"
+        }
+      ]
+    },
+    {
+      "id": "parti",
+      "name": "deck.parti",
+      "cards": [
+        {
+          "id": "parti-001",
+          "left": "Utanç verici",
+          "right": "Gurur verici"
+        },
+        {
+          "id": "parti-002",
+          "left": "Sır olarak kalmalı",
+          "right": "Herkese anlatılmalı"
+        },
+        {
+          "id": "parti-003",
+          "left": "Garip yetenek",
+          "right": "Havalı yetenek"
+        },
+        {
+          "id": "parti-004",
+          "left": "İlk buluşmada yapılmaz",
+          "right": "İlk buluşma için ideal"
+        },
+        {
+          "id": "parti-005",
+          "left": "Felaket doğum günü sürprizi",
+          "right": "Unutulmaz doğum günü sürprizi"
+        },
+        {
+          "id": "parti-006",
+          "left": "Utandıran dans figürü",
+          "right": "Pisti yakan dans figürü"
+        },
+        {
+          "id": "parti-007",
+          "left": "Grup sohbetine atılmaz",
+          "right": "Grup sohbetine hemen atılır"
+        },
+        {
+          "id": "parti-008",
+          "left": "Arkadaşlık bitirir",
+          "right": "Arkadaşlık başlatır"
+        },
+        {
+          "id": "parti-009",
+          "left": "Ayıp",
+          "right": "Gayet normal"
+        },
+        {
+          "id": "parti-010",
+          "left": "Uyduruk bahane",
+          "right": "İnandırıcı bahane"
+        },
+        {
+          "id": "parti-011",
+          "left": "Sinir bozucu alışkanlık",
+          "right": "Sevimli alışkanlık"
+        },
+        {
+          "id": "parti-012",
+          "left": "Çocukça",
+          "right": "Olgunca"
+        },
+        {
+          "id": "parti-013",
+          "left": "Tuhaf koleksiyon",
+          "right": "Havalı koleksiyon"
+        },
+        {
+          "id": "parti-014",
+          "left": "Telefonda gizlenir",
+          "right": "Gururla gösterilir"
+        },
+        {
+          "id": "parti-015",
+          "left": "Tatsız şaka",
+          "right": "Kahkaha tufanı"
+        },
+        {
+          "id": "parti-016",
+          "left": "Kalabalıkta yapılmaz",
+          "right": "Kalabalıkta yapılır"
+        },
+        {
+          "id": "parti-017",
+          "left": "Ucuz ama tatlı hediye",
+          "right": "Pahalı ama ruhsuz hediye"
+        },
+        {
+          "id": "parti-018",
+          "left": "Kâbus oda arkadaşı",
+          "right": "Rüya oda arkadaşı"
+        },
+        {
+          "id": "parti-019",
+          "left": "Kolay itiraf",
+          "right": "Zor itiraf"
+        },
+        {
+          "id": "parti-020",
+          "left": "Paylaşılmaz",
+          "right": "Kesin paylaşılır"
+        },
+        {
+          "id": "parti-021",
+          "left": "Partiden erken kaçırır",
+          "right": "Sabaha kadar tutar"
+        },
+        {
+          "id": "parti-022",
+          "left": "Ortamı soğutan oyun",
+          "right": "Ortamı coşturan oyun"
+        },
+        {
+          "id": "parti-023",
+          "left": "Ofiste yapılmaz",
+          "right": "Ofiste yapılabilir"
+        },
+        {
+          "id": "parti-024",
+          "left": "Komşuyu kızdırır",
+          "right": "Komşuyu sevindirir"
+        },
+        {
+          "id": "parti-025",
+          "left": "Çekingen hareket",
+          "right": "Cüretkâr hareket"
+        },
+        {
+          "id": "parti-026",
+          "left": "Kötü ilk izlenim",
+          "right": "Mükemmel ilk izlenim"
+        },
+        {
+          "id": "parti-027",
+          "left": "Sıkıcı parti teması",
+          "right": "Efsane parti teması"
+        },
+        {
+          "id": "parti-028",
+          "left": "Güldürür",
+          "right": "Utandırır"
+        },
+        {
+          "id": "parti-029",
+          "left": "Ailece yapılır",
+          "right": "Arkadaşlarla yapılır"
+        },
+        {
+          "id": "parti-030",
+          "left": "Nazik uyandırma",
+          "right": "Acımasız uyandırma"
+        },
+        {
+          "id": "parti-031",
+          "left": "Kabul edilir gecikme mazereti",
+          "right": "Kabul edilmez gecikme mazereti"
+        },
+        {
+          "id": "parti-032",
+          "left": "Kıskandırır",
+          "right": "Acındırır"
+        }
+      ]
+    }
+  ]
+}
