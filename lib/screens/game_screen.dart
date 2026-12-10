@@ -58,8 +58,16 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
     _needle = app.game!.round.needle ?? 90;
     _showPoints = _showOpp = _seqDone = revealed;
     if (app.phase == Phase.handoff) {
-      _after(const Duration(milliseconds: 150), () => Fx.play(Sfx.turn));
-      if (app.game!.round.isBonus) _after(const Duration(milliseconds: 450), () => Fx.play(Sfx.bonus));
+      _after(const Duration(milliseconds: 150), () {
+        Fx.play(Sfx.turn);
+        Fx.turn();
+      });
+      if (app.game!.round.isBonus) {
+        _after(const Duration(milliseconds: 450), () {
+          Fx.play(Sfx.bonus);
+          Fx.bonus();
+        });
+      }
     }
   }
 
@@ -79,22 +87,31 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
   }
 
   // --- Gizli hedefe bakma (yalnızca İpucu Veren) ---
+  // Süre ve eğri titreşimle paylaşılır: tıkırtı yelpazenin kaburgalarıyla eşzamanlı.
+  static const _openMs = 450, _closeMs = 380;
+  static const _openCurve = Curves.easeOutCubic, _closeCurve = Curves.easeInCubic;
+
   void _openCurtain() {
     _closeTimer?.cancel();
-    if (!_peeking) Fx.play(Sfx.fanOpen);
-    _curtain.animateTo(1, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
+    if (!_peeking) {
+      Fx.play(Sfx.fanOpen);
+      Fx.fanOpen(_openMs, _openCurve);
+    }
+    _curtain.animateTo(1, duration: const Duration(milliseconds: _openMs), curve: _openCurve);
     setState(() {
       _peeking = true;
       _hasPeeked = true;
     });
-    Fx.light();
   }
 
   void _closeCurtain() {
     _closeTimer?.cancel();
     _closeTimer = null;
-    if (_peeking) Fx.play(Sfx.fanClose);
-    _curtain.animateTo(0, duration: const Duration(milliseconds: 380), curve: Curves.easeInCubic);
+    if (_peeking) {
+      Fx.play(Sfx.fanClose);
+      Fx.fanClose(_closeMs, _closeCurve);
+    }
+    _curtain.animateTo(0, duration: const Duration(milliseconds: _closeMs), curve: _closeCurve);
     if (mounted) setState(() => _peeking = false);
   }
 
@@ -123,17 +140,13 @@ class _RoundViewState extends State<_RoundView> with TickerProviderStateMixin {
       final sfx = Sfx.forPoints(pts);
       setState(() => _showPoints = true);
       Fx.play(sfx); // açılış sesini susturur
-      if (pts > 0) {
-        Fx.success();
-      } else {
-        Fx.warning();
-      }
+      Fx.points(pts);
       // Rakibin +1'i, takımın puan sesi bittikten sonra gelir: sesler üst üste binmez.
       if ((result?.opponentPoints ?? 0) > 0) {
         _after(sfx.length, () {
           setState(() => _showOpp = true);
           Fx.play(Sfx.coin);
-          Fx.light();
+          Fx.coin();
           _after(Sfx.coin.length, () => setState(() => _seqDone = true));
         });
       } else {

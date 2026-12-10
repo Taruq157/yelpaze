@@ -30,7 +30,10 @@ class SettingsScreen extends StatelessWidget {
             ToggleRow(
               label: context.t('settings.haptics'),
               value: s.haptics,
-              onChanged: (v) => app.updateSettings((s) => s.haptics = v),
+              onChanged: (v) {
+                app.updateSettings((s) => s.haptics = v);
+                if (v) Fx.tap(); // açınca hissettir
+              },
             ),
             ToggleRow(
               label: context.t('settings.catchUp'),

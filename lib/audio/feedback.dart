@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/animation.dart';
+import 'package:vibration/vibration.dart';
 
 import '../state/app_state.dart';
 
@@ -131,11 +132,103 @@ class Fx {
     }
   }
 
+  // --- Titreşim ---
+  // Flutter'ın HapticFeedback'i telefonun "dokunma titreşimi" ayarına bağlı; o ayar kapalıysa
+  // (çoğu Samsung'da varsayılan) hiç titremiyordu. Motoru doğrudan, süre ve güçle sürüyoruz;
+  // yalnızca uygulamanın kendi Titreşim ayarına uyar.
+
   static bool get _h => _app?.settings.haptics ?? false;
 
-  static void tick() => _h ? HapticFeedback.selectionClick() : null;
-  static void light() => _h ? HapticFeedback.lightImpact() : null;
-  static void heavy() => _h ? HapticFeedback.heavyImpact() : null;
-  static void success() => _h ? HapticFeedback.mediumImpact() : null;
-  static void warning() => _h ? HapticFeedback.vibrate() : null;
+  /// Tek titreşim: [ms] süre, [amp] güç (1–255).
+  static void buzz(int ms, int amp) {
+    if (!_h) return;
+    Vibration.vibrate(duration: ms, amplitude: amp).catchError((_) {});
+  }
+
+  /// Zamanlanmış darbeler: (başlangıç ms, süre ms, güç). Sesin notalarıyla eşzamanlı çalınır.
+  static void pulses(List<(int, int, int)> list) {
+    if (!_h || list.isEmpty) return;
+    final pattern = <int>[], intensities = <int>[];
+    var cursor = 0;
+    for (final (at, ms, amp) in list) {
+      final wait = at > cursor ? at - cursor : 0;
+      pattern..add(wait)..add(ms);
+      intensities..add(0)..add(amp);
+      cursor += wait + ms;
+    }
+    Vibration.vibrate(pattern: pattern, intensities: intensities).catchError((_) {});
+  }
+
+  /// Butonlar: tek kısa tık.
+  static void tap() => buzz(12, 110);
+
+  /// Kadran çentiği, seçim, aç/kapa: çok hafif mikro tık.
+  static void tick() => buzz(8, 70);
+
+  /// Kilitle, perde açılışı: tok güçlü vuruş.
+  static void heavy() => buzz(40, 255);
+
+  /// Puan sayacının her artışı.
+  static void count() => buzz(10, 120);
+
+  /// Sıra geçişi (turn sesinin iki notası).
+  static void turn() => pulses(const [(0, 15, 140), (110, 15, 140)]);
+
+  /// Bonus tur: 8 notalık hızlı arpej.
+  static void bonus() => pulses([for (var i = 0; i < 8; i++) (i * 45, 14, 220 - i * 15)]);
+
+  /// Rakibe +1 (coin sesinin iki notası).
+  static void coin() => pulses(const [(0, 14, 150), (70, 22, 200)]);
+
+  /// Tura göre puan titreşimi; puan sesinin notalarına denk gelir.
+  static void points(int points) => pulses(switch (points) {
+        >= 4 => [
+            for (var i = 0; i < 6; i++) (i * 60, 15, 140 + i * 15),
+            (360, 70, 255), // akor
+          ],
+        3 => const [(0, 18, 160), (80, 18, 190), (160, 22, 220)],
+        2 => const [(0, 18, 170), (90, 18, 200)],
+        // ıska: iki düşen ton, boğuk ve sönerek
+        _ => const [(0, 150, 110), (170, 130, 100), (300, 130, 70), (430, 120, 45)],
+      });
+
+  /// Oyun sonu fanfarı: 4 nota, ardından sönen akor.
+  static void win() => pulses(const [
+        (0, 16, 150), (110, 16, 180), (220, 16, 210), (330, 18, 240),
+        (500, 250, 230), (750, 250, 140), (1000, 300, 70),
+      ]);
+
+  /// Yelpaze dilimleri: 180°'de 9 kaburga (her 20°).
+  static const _ribs = 9;
+
+  /// [curve] eğrisiyle [ms] sürede ilerleyen yelpazenin her kaburgayı geçtiği an (ms).
+  static List<int> _ribTimes(int ms, Curve curve) {
+    final out = <int>[];
+    var next = 1;
+    for (var t = 0; t <= ms && next <= _ribs; t++) {
+      if (curve.transform(t / ms) * _ribs >= next) {
+        out.add(t);
+        next++;
+      }
+    }
+    return out;
+  }
+
+  /// Yelpaze açılırken kaburga kaburga tıkırtı: hızlı başlar, yavaşlar; sonda biraz daha belirgin.
+  static void fanOpen(int ms, Curve curve) {
+    final times = _ribTimes(ms, curve);
+    pulses([
+      for (var i = 0; i < times.length; i++)
+        i == times.length - 1 ? (times[i], 12, 190) : (times[i], 8, 150),
+    ]);
+  }
+
+  /// Yelpaze kapanırken aynı tıkırtı (yavaştan hızlıya), kapanınca tok vuruş.
+  static void fanClose(int ms, Curve curve) {
+    final times = _ribTimes(ms, curve);
+    pulses([
+      for (final t in times.take(times.length - 1)) (t, 8, 150),
+      (ms, 35, 255),
+    ]);
+  }
 }

@@ -182,6 +182,7 @@ class _DeckChip extends StatelessWidget {
             onTap: disabled
                 ? null
                 : () {
+                    Fx.tap();
                     Fx.play(Sfx.tap);
                     onTap();
                   },

@@ -34,7 +34,7 @@ class _CountUpState extends State<_CountUp> {
       if (!mounted) return;
       _timer = Timer.periodic(const Duration(milliseconds: 160), (t) {
         setState(() => _v++);
-        Fx.tick();
+        Fx.count();
         Fx.play(Sfx.count);
         if (_v >= widget.to) t.cancel();
       });

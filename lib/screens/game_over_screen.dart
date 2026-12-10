@@ -27,7 +27,7 @@ class _GameOverScreenState extends State<GameOverScreen> with SingleTickerProvid
   void initState() {
     super.initState();
     Fx.play(Sfx.win);
-    Fx.success();
+    Fx.win();
   }
 
   @override

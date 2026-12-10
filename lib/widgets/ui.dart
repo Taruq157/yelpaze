@@ -74,6 +74,7 @@ class RoundIconButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () {
+            Fx.tap();
             Fx.play(Sfx.tap);
             onTap();
           },
@@ -150,7 +151,7 @@ class _PopButtonState extends State<PopButton> {
           onTap: disabled
               ? null
               : () {
-                  Fx.light();
+                  Fx.tap();
                   if (widget.sound != null) Fx.play(widget.sound!);
                   widget.onPressed!();
                 },
@@ -489,6 +490,7 @@ Future<bool> confirmDialog(BuildContext context, {required String title, require
       actions: [
         TextButton(
           onPressed: () {
+            Fx.tap();
             Fx.play(Sfx.tap);
             Navigator.pop(ctx, false);
           },
@@ -496,6 +498,7 @@ Future<bool> confirmDialog(BuildContext context, {required String title, require
         ),
         TextButton(
           onPressed: () {
+            Fx.tap();
             Fx.play(Sfx.tap);
             Navigator.pop(ctx, true);
           },

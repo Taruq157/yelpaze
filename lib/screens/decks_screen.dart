@@ -64,6 +64,7 @@ class _CardRow extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.edit_rounded, color: th.text, size: 20),
             onPressed: () {
+              Fx.tap();
               Fx.play(Sfx.tap);
               onEdit!();
             },
@@ -74,6 +75,7 @@ class _CardRow extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.delete_rounded, color: th.primary, size: 20),
             onPressed: () {
+              Fx.tap();
               Fx.play(Sfx.tap);
               onDelete!();
             },
@@ -237,6 +239,7 @@ class _DecksScreenState extends State<DecksScreen> {
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () {
+              Fx.tap();
               Fx.play(Sfx.tap);
               setState(() => _open = isOpen ? null : d.id);
             },
