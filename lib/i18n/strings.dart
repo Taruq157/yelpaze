@@ -98,6 +98,10 @@ const Map<String, String> _tr = {
   'settings.themeDark': 'Koyu',
   'settings.language': 'Dil',
   'settings.defaultTarget': 'Varsayılan hedef puan',
+  'update.title': 'Güncelleme Hazır',
+  'update.message': "Yelpaze'nin yeni sürümü indirildi. Kurmak için şimdi yeniden başlatılsın mı? Ayarların ve destelerin korunur.",
+  'update.later': 'Daha Sonra',
+  'update.restart': 'Yeniden Başlat',
 };
 
 const Map<String, String> _en = {
@@ -189,6 +193,10 @@ const Map<String, String> _en = {
   'settings.themeDark': 'Dark',
   'settings.language': 'Language',
   'settings.defaultTarget': 'Default target score',
+  'update.title': 'Update Ready',
+  'update.message': 'A new version of Yelpaze has been downloaded. Restart now to install it? Your settings and decks are kept.',
+  'update.later': 'Later',
+  'update.restart': 'Restart',
 };
 
 const Map<Language, List<HowToSection>> howToSections = {

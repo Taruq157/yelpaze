@@ -1,4 +1,4 @@
-package com.yelpaze.yelpaze
+package com.yelpaze.eroll
 
 import io.flutter.embedding.android.FlutterActivity
 
